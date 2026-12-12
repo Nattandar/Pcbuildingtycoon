@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC Builder Tycoon — By:natt andar</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: #0b1120;
+      color: #f8fafc;
+      padding: 18px;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; background: #1e293b; padding: 14px 20px; border-radius: 14px;
+      margin-bottom: 16px; border: 1px solid #334155;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .author-tag {
+      background: #0f172a; color: #93c5fd; border: 1px solid #3b82f6;
+      padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; font-weight: 600; font-size: 13px; }
+    .badge { background: #0f172a; padding: 8px 12px; border-radius: 10px; border: 1px solid #334155; }
+    .ok { color: #4ade80; }
+    .warn { color: #facc15; }
+    .bad { color: #f87171; }
+    .accent { color: #38bdf8; }
+
+    .order-box {
+      background: linear-gradient(135deg, #172554 0%, #1e293b 100%);
+      border: 1px solid #3b82f6;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .order-info h3 { margin: 0 0 6px; font-size: 17px; color: #93c5fd; }
+    .order-reqs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .req-tag {
+      background: #0f172a; border: 1px solid #334155; padding: 4px 10px;
+      border-radius: 8px; font-size: 12px; color: #e2e8f0;
+    }
+
+    .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: #1e293b; border-radius: 14px; padding: 16px; border: 1px solid #334155;
+    }
+    h2 { margin: 0 0 10px; font-size: 18px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab {
+      background: #0f172a; color: #cbd5e1; border: 1px solid #334155;
+      padding: 7px 11px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .tab.active { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+
+    .items {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px; max-height: 540px; overflow-y: auto; padding-right: 4px;
+    }
+    .card {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 11px;
+      cursor: pointer; transition: .15s;
+    }
+    .card:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .card.active { border-color: #4ade80; background: #132a22; }
+    .card.disabled { opacity: .4; cursor: not-allowed; border-color: #475569; }
+    .card.disabled:hover { transform: none; border-color: #475569; }
+    .name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .meta { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+    .price { margin-top: 6px; font-weight: 700; color: #38bdf8; font-size: 13px; }
+
+    .slot {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; padding: 8px 12px; border-radius: 9px; margin-bottom: 6px;
+      border: 1px solid #283548; font-size: 13px; gap: 8px;
+    }
+    .slot span.label { color: #94a3b8; white-space: nowrap; }
+    .slot b { text-align: right; }
+
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      border: none; border-radius: 9px; padding: 10px 13px; font-weight: 700;
+      cursor: pointer; font-size: 13px; transition: .15s;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-power { background: #22c55e; color: #052e16; }
+    .btn-power:hover:not(:disabled) { background: #4ade80; }
+    .btn-deliver { background: #f59e0b; color: #451a03; }
+    .btn-deliver:hover:not(:disabled) { background: #fbbf24; }
+    .btn-reset { background: #334155; color: #f8fafc; }
+    .btn-reset:hover:not(:disabled) { background: #475569; }
+    .btn-mode { background: #6366f1; color: #fff; }
+    .btn-mode:hover:not(:disabled) { background: #818cf8; }
+    .btn-own { background: #10b981; color: #022c22; }
+    .btn-own:hover:not(:disabled) { background: #34d399; }
+    .btn-own.active-mode { outline: 2px solid #facc15; }
+    .btn-biz { background: #0ea5e9; color: #042f2e; }
+    .btn-biz:hover:not(:disabled) { background: #38bdf8; }
+
+    .log {
+      margin-top: 12px; background: #090d16; border: 1px solid #263244;
+      border-radius: 10px; padding: 12px; min-height: 115px; font-size: 13px; line-height: 1.55;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; background: #1e293b; border: 1px solid #3b82f6;
+      border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 19px; color: #93c5fd; }
+    .close-x { background: #334155; color: #f8fafc; padding: 6px 11px; border-radius: 8px; }
+    .factory-card {
+      background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px;
+      margin-bottom: 12px;
+    }
+    .company-field { margin-top: 10px; }
+    .company-label { display: block; font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
+    .company-input {
+      width: 100%; background: #0b1120; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 9px; padding: 10px 12px; font-size: 14px;
+    }
+    .company-input:focus { outline: none; border-color: #38bdf8; }
+    .company-perk-note {
+      margin-top: 7px; font-size: 12px; color: #cbd5e1;
+      background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px;
+    }
+    .company-perk-note.active {
+      border-color: #4ade80; color: #4ade80; background: #132a22;
+    }
+    .coming-soon-box {
+      margin-top: 14px;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .footer-end {
+      margin-top: 18px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .footer-end b { color: #e2e8f0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand-row">
+        <h1 style="margin:0;font-size:21px;">🛠 PC Builder Tycoon</h1>
+        <span class="author-tag">By:natt andar</span>
+      </div>
+      <div style="color:#94a3b8;font-size:12px;">Мастерская сборки ПК: заказы, свой ПК на баланс, тесты и бизнес</div>
+    </div>
+    <div class="stats">
+      <div class="badge">Личный счёт: <span id="wallet" class="ok">$250</span></div>
+      <div class="badge">Выполнено: <span id="completedCount" class="accent">0</span></div>
+      <div class="badge">Доступно сейчас: <span id="budget" class="ok">$0</span></div>
+      <div class="badge">БП: <span id="psuInfo">0 / 0 Вт</span></div>
+      <div class="badge">Термопаста: <span id="pasteState" class="bad">Нет</span></div>
+    </div>
+  </div>
+
+  <div class="order-box" id="orderBox">
+    <div class="order-info">
+      <h3 id="orderTitle">Загрузка заказа...</h3>
+      <div id="orderDesc" style="font-size:13px;color:#cbd5e1;"></div>
+      <div class="order-reqs" id="orderReqs"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn-own" id="ownPcBtn" onclick="toggleOwnPcMode()">💻 Собрать свой ПК</button>
+      <button type="button" class="btn-reset" id="skipBtn" onclick="nextOrder(true)">⏭ Пропустить заказ</button>
+      <button type="button" class="btn-mode" id="modeBtn" onclick="toggleFreeMode()">🎮 Свободная сборка</button>
+      <button type="button" class="btn-biz" onclick="openBizModal()">🏭 Бизнес</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Каталог комплектующих</h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="items" id="shop"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Верстак (Текущий ПК)</h2>
+      <div id="slots"></div>
+
+      <div class="btns">
+        <button type="button" class="btn-power" onclick="bootPC()">⚡ Тест и запуск</button>
+        <button type="button" class="btn-deliver" id="deliverBtn" onclick="deliverOrder()">📦 Сдать заказ клиенту</button>
+        <button type="button" class="btn-reset" onclick="resetBuild()">🗑 Очистить</button>
+      </div>
+
+      <div class="log" id="log">Выбери детали в каталоге слева, нанеси термопасту и запусти ПК!</div>
+    </div>
+  </div>
+
+  <footer class="footer-end">
+    <div><b>PC Builder Tycoon</b> • <span>By:natt andar</span></div>
+    <div>Формат <b>.html</b> — открытый код, можно проверять вручную. Могут быть клоны моего акка — не верьте им!</div>
+  </footer>
+</div>
+
+<!-- Окно Бизнеса -->
+<div class="modal-backdrop" id="bizModal" onclick="backdropClose(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🏭 Бизнес — Фабрика комплектующих для компьютеров</h3>
+      <button type="button" class="close-x" onclick="closeBizModal()">✕</button>
+    </div>
+
+    <div class="factory-card">
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Фабрика комплектующих для компьютеров</div>
+      <div style="font-size:13px;color:#94a3b8;line-height:1.45;">
+        Крупное производство комплектующих для ПК. Покупка доступна только при балансе от <b>$50,000</b>.
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <span style="font-size:13px;color:#cbd5e1;">Цена фабрики: <b>$50,000</b></span><br>
+          <span id="factoryStatus" style="font-size:12px;" class="warn">Статус: не куплена</span>
+        </div>
+        <button type="button" class="btn-power" id="buyFactoryBtn" onclick="buyFactory()">Купить фабрику ($50,000)</button>
+      </div>
+    </div>
+
+    <div class="company-field">
+      <label for="companyNameInput" class="company-label">Название компании:</label>
+      <input
+        id="companyNameInput"
+        class="company-input"
+        type="text"
+        placeholder="Введите название компании..."
+        oninput="updateCompanyName(this.value)"
+      />
+      <div id="companyPerkNote" class="company-perk-note">
+        Если поставить бизнесу имя Natt andar, то будет прибыль плюс 10%
+      </div>
+    </div>
+
+    <div class="coming-soon-box">coming soon</div>
+
+    <div class="btns" style="margin-top:14px;justify-content:flex-end;">
+      <button type="button" class="btn-reset" onclick="closeBizModal()">Готово</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATALOG = {
+  cpu: [
+    // Intel
+    { id: 'i3_12100f', name: 'Intel Core i3-12100F', price: 95, socket: 'LGA1700', tdp: 58, score: 48, brand: 'Intel' },
+    { id: 'i5_12400f', name: 'Intel Core i5-12400F', price: 155, socket: 'LGA1700', tdp: 65, score: 63, brand: 'Intel' },
+    { id: 'i5_13400f', name: 'Intel Core i5-13400F', price: 195, socket: 'LGA1700', tdp: 65, score: 70, brand: 'Intel' },
+    { id: 'i5_14600kf', name: 'Intel Core i5-14600KF', price: 270, socket: 'LGA1700', tdp: 125, score: 85, brand: 'Intel' },
+    { id: 'i7_13700k', name: 'Intel Core i7-13700K', price: 365, socket: 'LGA1700', tdp: 125, score: 90, brand: 'Intel' },
+    { id: 'i7_14700k', name: 'Intel Core i7-14700K', price: 410, socket: 'LGA1700', tdp: 125, score: 94, brand: 'Intel' },
+    { id: 'i9_13900k', name: 'Intel Core i9-13900K', price: 495, socket: 'LGA1700', tdp: 125, score: 96, brand: 'Intel' },
+    { id: 'i9_14900k', name: 'Intel Core i9-14900K', price: 540, socket: 'LGA1700', tdp: 125, score: 99, brand: 'Intel' },
+    // AMD Ryzen
+    { id: 'r5_5500', name: 'AMD Ryzen 5 5500', price: 85, socket: 'AM4', tdp: 65, score: 46, brand: 'AMD' },
+    { id: 'r5_5600', name: 'AMD Ryzen 5 5600', price: 125, socket: 'AM4', tdp: 65, score: 58, brand: 'AMD' },
+    { id: 'r7_5700x3d', name: 'AMD Ryzen 7 5700X3D', price: 215, socket: 'AM4', tdp: 105, score: 78, brand: 'AMD' },
+    { id: 'r5_7500f', name: 'AMD Ryzen 5 7500F', price: 175, socket: 'AM5', tdp: 65, score: 74, brand: 'AMD' },
+    { id: 'r5_7600x', name: 'AMD Ryzen 5 7600X', price: 210, socket: 'AM5', tdp: 105, score: 79, brand: 'AMD' },
+    { id: 'r7_7700x', name: 'AMD Ryzen 7 7700X', price: 295, socket: 'AM5', tdp: 105, score: 86, brand: 'AMD' },
+    { id: 'r7_7800x3d', name: 'AMD Ryzen 7 7800X3D', price: 380, socket: 'AM5', tdp: 120, score: 96, brand: 'AMD' },
+    { id: 'r7_9700x', name: 'AMD Ryzen 7 9700X', price: 350, socket: 'AM5', tdp: 65, score: 89, brand: 'AMD' },
+    { id: 'r7_9800x3d', name: 'AMD Ryzen 7 9800X3D', price: 470, socket: 'AM5', tdp: 120, score: 100, brand: 'AMD' },
+    { id: 'r9_7900x', name: 'AMD Ryzen 9 7900X', price: 420, socket: 'AM5', tdp: 170, score: 93, brand: 'AMD' },
+    { id: 'r9_9900x', name: 'AMD Ryzen 9 9900X', price: 440, socket: 'AM5', tdp: 120, score: 95, brand: 'AMD' },
+    { id: 'r9_9950x', name: 'AMD Ryzen 9 9950X', price: 620, socket: 'AM5', tdp: 170, score: 102, brand: 'AMD' }
+  ],
+  cooler: [
+    // Воздушные кулеры (1 и 2 вентилятора)
+    { id: 'air_1fan_basic', name: 'Кулер 1 вентилятор (92мм)', price: 20, maxTdp: 85, score: 34, kind: 'Air • 1 вентилятор' },
+    { id: 'air_1fan_tower', name: 'Башня 1 вентилятор (120мм)', price: 35, maxTdp: 150, score: 56, kind: 'Air • 1 вентилятор' },
+    { id: 'air_2fan_tower', name: 'Башня 2 вентилятора (120мм)', price: 55, maxTdp: 210, score: 74, kind: 'Air • 2 вентилятора' },
+    { id: 'air_2fan_dual', name: 'Двойная башня 2 вентилятора', price: 80, maxTdp: 260, score: 86, kind: 'Air • 2 вентилятора' },
+    // Водянки (СЖО) с разным числом трубок
+    { id: 'aio_4pipes', name: 'Водянка СЖО (4 трубки)', price: 95, maxTdp: 220, score: 78, kind: 'СЖО • 4 трубки' },
+    { id: 'aio_6pipes', name: 'Водянка СЖО (6 трубок)', price: 130, maxTdp: 280, score: 90, kind: 'СЖО • 6 трубок' },
+    { id: 'aio_8pipes', name: 'Топ Водянка СЖО (8 трубок • Макс)', price: 175, maxTdp: 350, score: 100, kind: 'СЖО • 8 трубок (Макс)' }
+  ],
+  mobo: [
+    { id: 'a520m', name: 'A520M Micro-ATX (AM4 / DDR4)', price: 70, socket: 'AM4', ramType: 'DDR4', size: 'Mini' },
+    { id: 'b550m', name: 'B550M Pro (AM4 / DDR4)', price: 105, socket: 'AM4', ramType: 'DDR4', size: 'Office' },
+    { id: 'b550_atx', name: 'B550 Gaming Plus (AM4 / DDR4)', price: 135, socket: 'AM4', ramType: 'DDR4', size: 'Normal' },
+    { id: 'h610m', name: 'H610M Mini (LGA1700 / DDR4)', price: 85, socket: 'LGA1700', ramType: 'DDR4', size: 'Mini' },
+    { id: 'b760m_d4', name: 'B760M Pro (LGA1700 / DDR4)', price: 135, socket: 'LGA1700', ramType: 'DDR4', size: 'Office' },
+    { id: 'b760_d5', name: 'B760 Gaming (LGA1700 / DDR5)', price: 170, socket: 'LGA1700', ramType: 'DDR5', size: 'Normal' },
+    { id: 'z790_d5', name: 'Z790 Tomahawk (LGA1700 / DDR5)', price: 245, socket: 'LGA1700', ramType: 'DDR5', size: 'Normal' },
+    { id: 'b650m_d5', name: 'B650M Mortar (AM5 / DDR5)', price: 175, socket: 'AM5', ramType: 'DDR5', size: 'Office' },
+    { id: 'b650_d5', name: 'B650 Gaming (AM5 / DDR5)', price: 195, socket: 'AM5', ramType: 'DDR5', size: 'Normal' },
+    { id: 'x670e_d5', name: 'X670E Carbon (AM5 / DDR5)', price: 330, socket: 'AM5', ramType: 'DDR5', size: 'Normal' },
+    { id: 'x870e_d5', name: 'X870E Master (AM5 / DDR5)', price: 390, socket: 'AM5', ramType: 'DDR5', size: 'Normal' }
+  ],
+  ram: [
+    { id: 'd4_16', name: '16 ГБ DDR4 3200MHz', price: 45, ramType: 'DDR4', gb: 16, score: 50 },
+    { id: 'd4_32', name: '32 ГБ DDR4 3600MHz', price: 80, ramType: 'DDR4', gb: 32, score: 68 },
+    { id: 'd5_16', name: '16 ГБ DDR5 5600MHz', price: 70, ramType: 'DDR5', gb: 16, score: 65 },
+    { id: 'd5_32', name: '32 ГБ DDR5 6000MHz', price: 120, ramType: 'DDR5', gb: 32, score: 85 },
+    { id: 'd5_64', name: '64 ГБ DDR5 6400MHz', price: 220, ramType: 'DDR5', gb: 64, score: 98 }
+  ],
+  gpu: [
+    // NVIDIA RTX
+    { id: 'rtx3050', name: 'GeForce RTX 3050 8GB', price: 190, tdp: 130, score: 40, brand: 'NVIDIA' },
+    { id: 'rtx3060', name: 'GeForce RTX 3060 12GB', price: 265, tdp: 170, score: 58, brand: 'NVIDIA' },
+    { id: 'rtx3060ti', name: 'GeForce RTX 3060 Ti 8GB', price: 310, tdp: 200, score: 66, brand: 'NVIDIA' },
+    { id: 'rtx3070', name: 'GeForce RTX 3070 8GB', price: 360, tdp: 220, score: 74, brand: 'NVIDIA' },
+    { id: 'rtx3080', name: 'GeForce RTX 3080 10GB', price: 470, tdp: 320, score: 84, brand: 'NVIDIA' },
+    { id: 'rtx4060', name: 'GeForce RTX 4060 8GB', price: 300, tdp: 115, score: 65, brand: 'NVIDIA' },
+    { id: 'rtx4060ti', name: 'GeForce RTX 4060 Ti 16GB', price: 430, tdp: 165, score: 75, brand: 'NVIDIA' },
+    { id: 'rtx4070', name: 'GeForce RTX 4070 12GB', price: 530, tdp: 200, score: 81, brand: 'NVIDIA' },
+    { id: 'rtx4070s', name: 'GeForce RTX 4070 Super 12GB', price: 590, tdp: 220, score: 86, brand: 'NVIDIA' },
+    { id: 'rtx4070tis', name: 'GeForce RTX 4070 Ti Super 16GB', price: 780, tdp: 285, score: 92, brand: 'NVIDIA' },
+    { id: 'rtx4080s', name: 'GeForce RTX 4080 Super 16GB', price: 990, tdp: 320, score: 97, brand: 'NVIDIA' },
+    { id: 'rtx4090', name: 'GeForce RTX 4090 24GB', price: 1650, tdp: 450, score: 110, brand: 'NVIDIA' },
+    { id: 'rtx5070', name: 'GeForce RTX 5070 12GB', price: 560, tdp: 250, score: 88, brand: 'NVIDIA' },
+    { id: 'rtx5080', name: 'GeForce RTX 5080 16GB', price: 1190, tdp: 360, score: 103, brand: 'NVIDIA' },
+    { id: 'rtx5090', name: 'GeForce RTX 5090 32GB', price: 2150, tdp: 575, score: 122, brand: 'NVIDIA' },
+    // AMD Radeon RX
+    { id: 'rx6600', name: 'Radeon RX 6600 8GB', price: 210, tdp: 132, score: 52, brand: 'AMD' },
+    { id: 'rx6650xt', name: 'Radeon RX 6650 XT 8GB', price: 245, tdp: 176, score: 59, brand: 'AMD' },
+    { id: 'rx6700xt', name: 'Radeon RX 6700 XT 12GB', price: 320, tdp: 230, score: 70, brand: 'AMD' },
+    { id: 'rx7600', name: 'Radeon RX 7600 8GB', price: 260, tdp: 165, score: 60, brand: 'AMD' },
+    { id: 'rx7700xt', name: 'Radeon RX 7700 XT 12GB', price: 410, tdp: 245, score: 77, brand: 'AMD' },
+    { id: 'rx7800xt', name: 'Radeon RX 7800 XT 16GB', price: 490, tdp: 263, score: 83, brand: 'AMD' },
+    { id: 'rx7900gre', name: 'Radeon RX 7900 GRE 16GB', price: 540, tdp: 260, score: 85, brand: 'AMD' },
+    { id: 'rx7900xt', name: 'Radeon RX 7900 XT 20GB', price: 710, tdp: 315, score: 91, brand: 'AMD' },
+    { id: 'rx7900xtx', name: 'Radeon RX 7900 XTX 24GB', price: 890, tdp: 355, score: 95, brand: 'AMD' },
+    { id: 'rx9070', name: 'Radeon RX 9070 16GB', price: 550, tdp: 220, score: 89, brand: 'AMD' },
+    { id: 'rx9070xt', name: 'Radeon RX 9070 XT 16GB', price: 620, tdp: 304, score: 95, brand: 'AMD' }
+  ],
+  paste: [
+    { id: 'paste_basic', name: 'Базовая термопаста (Эконом)', price: 10, tempDrop: 4, tier: 'Эконом' },
+    { id: 'paste_pro', name: 'Топовая термопаста Extreme (Профи)', price: 25, tempDrop: 12, tier: 'Топ-качество' }
+  ],
+  ssd: [
+    { id: 'ssd512', name: 'NVMe SSD 512 ГБ', price: 45, gb: 512, tdp: 4, score: 60 },
+    { id: 'ssd1tb', name: 'NVMe SSD 1 ТБ Gen4', price: 75, gb: 1000, tdp: 5, score: 78 },
+    { id: 'ssd2tb', name: 'NVMe SSD 2 ТБ Gen4', price: 135, gb: 2000, tdp: 7, score: 90 },
+    { id: 'ssd4tb', name: 'NVMe SSD 4 ТБ Pro', price: 260, gb: 4000, tdp: 9, score: 98 }
+  ],
+  psu: [
+    { id: 'psu500', name: 'Блок питания 500W', price: 55, watts: 500 },
+    { id: 'psu650', name: 'Блок питания 650W', price: 80, watts: 650 },
+    { id: 'psu850', name: 'Блок питания 850W', price: 120, watts: 850 }
+  ],
+  pc_case: [
+    { id: 'dc_ch160', name: 'DeepCool CH160 Mini-ITX', price: 75, brand: 'DeepCool', size: 'Mini', airflow: 76 },
+    { id: 'msi_mpg_mini', name: 'MSI MPG Mini Tower', price: 85, brand: 'MSI', size: 'Mini', airflow: 78 },
+    { id: 'dc_matrexx_office', name: 'DeepCool Office Silent Case', price: 60, brand: 'DeepCool', size: 'Office', airflow: 64 },
+    { id: 'msi_pro_office', name: 'MSI PRO Office Quiet Case', price: 70, brand: 'MSI', size: 'Office', airflow: 68 },
+    { id: 'dc_ch560', name: 'DeepCool CH560 Digital Mesh', price: 115, brand: 'DeepCool', size: 'Normal', airflow: 90 },
+    { id: 'msi_mpg_velox', name: 'MSI MPG VELOX 100R Airflow', price: 135, brand: 'MSI', size: 'Normal', airflow: 94 },
+    { id: 'msi_meg_prospect', name: 'MSI MEG PROSPECT 700R', price: 210, brand: 'MSI', size: 'Normal', airflow: 98 }
+  ],
+  mobile: []
+};
+
+const LABELS = {
+  cpu: 'Процессор',
+  cooler: 'Охлаждение',
+  mobo: 'Мат. плата',
+  ram: 'ОЗУ',
+  gpu: 'Видеокарта',
+  paste: 'Термопаста',
+  ssd: 'Накопитель',
+  psu: 'Блок питания',
+  pc_case: 'Корпус',
+  mobile: '📱 Мобильные телефоны'
+};
+
+const BUILD_SLOTS = ['cpu', 'cooler', 'mobo', 'ram', 'gpu', 'paste', 'ssd', 'psu', 'pc_case'];
+
+const SIZE_NAMES = {
+  Mini: 'Мини-сборка',
+  Office: 'Офисная',
+  Normal: 'Обычная'
+};
+
+const CLIENT_ROLES = [
+  { role: 'Школьник', names: ['Артём', 'Никита', 'Максим', 'Данил', 'Илья', 'Тимур'], tier: 'budget' },
+  { role: 'Студент', names: ['Кирилл', 'Алина', 'София', 'Егор', 'Полина', 'Роман'], tier: 'mid' },
+  { role: 'Стример', names: ['Алина', 'Влад', 'Ксюша', 'Марк', 'Диана', 'Лёша'], tier: 'high' },
+  { role: 'Киберспортсмен', names: ['Денис', 'Саня', 'Ваня', 'Артём', 'Глеб', 'Ян'], tier: 'high' },
+  { role: 'Монтажёр', names: ['Вика', 'Олег', 'Маша', 'Павел', 'Катя', 'Антон'], tier: 'high' },
+  { role: '3D-художник', names: ['Виктор', 'Игорь', 'Настя', 'Богдан', 'Сергей', 'Аня'], tier: 'ultra' },
+  { role: 'Разработчик', names: ['Дмитрий', 'Елена', 'Андрей', 'Марина', 'Стас', 'Рита'], tier: 'ultra' },
+  { role: 'Офис-менеджер', names: ['Светлана', 'Юрий', 'Ольга', 'Пётр', 'Татьяна', 'Гена'], tier: 'budget' }
+];
+
+const ORDER_TEMPLATES = {
+  budget: [
+    'Нужен недорогой ПК для CS2, Dota 2 и учёбы. Главное уложиться в бюджет!',
+    'Ищу бюджетную сборку без лишних трат, чтобы стабильно тянула онлайн-игры и браузер.'
+  ],
+  mid: [
+    'Хочу сбалансированный ПК для игр и повседневных задач с хорошим запасом на пару лет.',
+    'Нужна шустрая машина для работы, учёбы и вечерних каток без фризов.'
+  ],
+  high: [
+    'Собираю комп для игр в высоком разрешении, записи и тяжёлых задач — важны FPS и память.',
+    'Нужен мощный системник с бодрой видеокартой и быстрым накопителем под большую библиотеку.'
+  ],
+  ultra: [
+    'Работаю с тяжёлым рендером, графикой и проектами — нужен максимум производительности и объёма памяти!',
+    'Беру топовый уровень под тяжёлые нагрузки и максимальные настройки без компромиссов.'
+  ]
+};
+
+const orderCache = new Map();
+
+function seededRand(seed) {
+  const x = Math.sin(seed * 9301 + 49297) * 233280;
+  return x - Math.floor(x);
+}
+
+function generateOrder(idx) {
+  if (orderCache.has(idx)) return orderCache.get(idx);
+
+  const r1 = seededRand(idx + 11);
+  const r2 = seededRand(idx + 37);
+  const r3 = seededRand(idx + 73);
+  const r4 = seededRand(idx + 109);
+
+  const group = CLIENT_ROLES[Math.floor(r1 * CLIENT_ROLES.length)];
+  const name = group.names[Math.floor(r2 * group.names.length)];
+  const client = `${group.role} ${name}`;
+
+  const wave = Math.floor(idx / 5);
+  const waveScale = 1 + Math.min(wave * 0.08, 1.2);
+
+  let baseBudget = 820;
+  let baseReward = 130;
+  let baseFps = 115;
+  let minRam = 16;
+  let minSsd = 512;
+
+  if (group.tier === 'mid') {
+    baseBudget = 1280;
+    baseReward = 195;
+    baseFps = 155;
+    minRam = r3 > 0.45 ? 32 : 16;
+    minSsd = r4 > 0.5 ? 1000 : 512;
+  } else if (group.tier === 'high') {
+    baseBudget = 1850;
+    baseReward = 285;
+    baseFps = 195;
+    minRam = 32;
+    minSsd = r3 > 0.4 ? 2000 : 1000;
+  } else if (group.tier === 'ultra') {
+    baseBudget = 2750;
+    baseReward = 430;
+    baseFps = 230;
+    minRam = r4 > 0.35 ? 64 : 32;
+    minSsd = 2000;
+  }
+
+  const budget = Math.round(((baseBudget + Math.round((r3 - 0.5) * 260)) * waveScale) / 10) * 10;
+  const reward = Math.round(((baseReward + Math.round((r4 - 0.5) * 60)) * (1 + Math.min(wave * 0.1, 1.5))) / 5) * 5;
+  const minFps = Math.min(275, Math.round(baseFps + wave * 6 + Math.round(r2 * 18)));
+
+  let gpuBrand = null;
+  if (r4 < 0.34) gpuBrand = 'NVIDIA';
+  else if (r4 < 0.62) gpuBrand = 'AMD';
+
+  const descs = ORDER_TEMPLATES[group.tier];
+  let desc = descs[Math.floor(r3 * descs.length)];
+  if (gpuBrand === 'NVIDIA') desc += ' Предпочитаю видеокарту NVIDIA.';
+  if (gpuBrand === 'AMD') desc += ' Хочу видеокарту AMD Radeon.';
+
+  const order = { client, desc, budget, reward, minFps, minRam, minSsd, gpuBrand };
+  orderCache.set(idx, order);
+  return order;
+}
+
+const FACTORY_PRICE = 50000;
+const FACTORY_ORDER_BONUS = 2500;
+
+let state = {
+  companyName: '',
+  factoryOwned: false,
+  wallet: 250,
+  completed: 0,
+  freeMode: false,
+  ownPcMode: false,
+  activeCat: 'cpu',
+  orderIndex: 0,
+  budget: 780,
+  testedOk: false,
+  lastFps1080: 0,
+  build: {
+    cpu: null, cooler: null, mobo: null, ram: null,
+    gpu: null, paste: null, ssd: null, psu: null, pc_case: null
+  }
+};
+
+function hasNattAndarBonus() {
+  return state.companyName.trim().toLowerCase() === 'natt andar';
+}
+
+function openBizModal() {
+  document.getElementById('bizModal').classList.add('open');
+  renderBizModal();
+}
+
+function closeBizModal() {
+  document.getElementById('bizModal').classList.remove('open');
+}
+
+function backdropClose(e) {
+  if (e.target.id === 'bizModal') closeBizModal();
+}
+
+function updateCompanyName(val) {
+  state.companyName = val;
+  renderBizModal();
+}
+
+function buyFactory() {
+  if (state.factoryOwned) {
+    return logMsg('<span class="warn">Фабрика комплектующих для компьютеров уже куплена!</span>');
+  }
+  if (state.wallet < FACTORY_PRICE) {
+    const needMore = FACTORY_PRICE - state.wallet;
+    return logMsg(`<span class="bad">Не хватает денег для покупки фабрики комплектующих! Нужно $50,000, не хватает ещё $${needMore}.</span>`);
+  }
+  state.wallet -= FACTORY_PRICE;
+  state.factoryOwned = true;
+  render();
+  renderBizModal();
+  logMsg(`<span class="ok"><b>🏭 Поздравляем! Фабрика комплектующих для компьютеров куплена за $50,000!</b></span> Теперь каждый сданный заказ приносит дополнительно <b>+$${FACTORY_ORDER_BONUS}</b>.`);
+}
+
+function renderBizModal() {
+  const input = document.getElementById('companyNameInput');
+  if (input && input.value !== state.companyName) input.value = state.companyName;
+
+  const statusEl = document.getElementById('factoryStatus');
+  const buyBtn = document.getElementById('buyFactoryBtn');
+  if (state.factoryOwned) {
+    statusEl.className = 'ok';
+    statusEl.textContent = `Статус: куплена (+$${FACTORY_ORDER_BONUS} за каждый заказ)`;
+    buyBtn.textContent = 'Куплено ✓';
+    buyBtn.disabled = true;
+  } else if (state.wallet < FACTORY_PRICE) {
+    const needMore = FACTORY_PRICE - state.wallet;
+    statusEl.className = 'bad';
+    statusEl.textContent = `Статус: не хватает $${needMore} до $50,000`;
+    buyBtn.textContent = 'Купить фабрику ($50,000)';
+    buyBtn.disabled = false;
+  } else {
+    statusEl.className = 'ok';
+    statusEl.textContent = 'Статус: доступно к покупке!';
+    buyBtn.textContent = 'Купить фабрику ($50,000)';
+    buyBtn.disabled = false;
+  }
+
+  const note = document.getElementById('companyPerkNote');
+  if (hasNattAndarBonus()) {
+    note.className = 'company-perk-note active';
+    note.textContent = '✅ Название «Natt andar» активно: прибыль плюс 10%!';
+  } else {
+    note.className = 'company-perk-note';
+    note.textContent = 'Если поставить бизнесу имя Natt andar, то будет прибыль плюс 10%';
+  }
+}
+
+function currentOrder() { return generateOrder(state.orderIndex); }
+function spent() { return Object.values(state.build).reduce((s, i) => s + (i ? i.price : 0), 0); }
+function activeCap() {
+  if (state.ownPcMode) return state.wallet;
+  if (state.freeMode) return 999999;
+  return state.budget;
+}
+function leftBudget() { return activeCap() - spent(); }
+
+function neededWatts() {
+  return (state.build.cpu ? state.build.cpu.tdp + 45 : 0) +
+         (state.build.gpu ? state.build.gpu.tdp : 0) +
+         (state.build.ssd ? state.build.ssd.tdp : 0);
+}
+function logMsg(html) { document.getElementById('log').innerHTML = html; }
+
+function partMeta(cat, part) {
+  if (cat === 'cpu') return `${part.brand} • Сокет: ${part.socket} • TDP: ${part.tdp}W`;
+  if (cat === 'cooler') return `${part.kind} • До: ${part.maxTdp}W`;
+  if (cat === 'mobo') return `Сокет: ${part.socket} • ОЗУ: ${part.ramType} • ${SIZE_NAMES[part.size]}`;
+  if (cat === 'ram') return `Тип: ${part.ramType} • Объём: ${part.gb} ГБ`;
+  if (cat === 'gpu') return `${part.brand} • TDP: ${part.tdp}W`;
+  if (cat === 'paste') return `${part.tier} • Снижение нагрева: -${part.tempDrop}°C`;
+  if (cat === 'ssd') return `Объём: ${part.gb >= 1000 ? (part.gb / 1000) + ' ТБ' : part.gb + ' ГБ'}`;
+  if (cat === 'psu') return `Мощность: ${part.watts} Вт (любой бренд)`;
+  if (cat === 'pc_case') return `${part.brand} • ${SIZE_NAMES[part.size]} • Продув: ${part.airflow}/100`;
+  return '';
+}
+
+function selectPart(cat, part) {
+  const prev = state.build[cat];
+  const refund = prev ? prev.price : 0;
+  const delta = part.price - refund;
+  if (delta > leftBudget()) {
+    const msg = state.ownPcMode
+      ? '<span class="bad">Кнопка заблокирована: не хватает твоего личного баланса на эту деталь!</span>'
+      : '<span class="bad">Не хватает бюджета на эту деталь!</span>';
+    return logMsg(msg);
+  }
+  state.build[cat] = part;
+  state.testedOk = false;
+  render();
+  logMsg(`Установлено: <b>${part.name}</b> (${LABELS[cat]}).`);
+}
+
+function bootPC() {
+  const b = state.build;
+  const missing = BUILD_SLOTS.filter(k => !b[k]);
+  if (missing.length) {
+    state.testedOk = false;
+    return logMsg(`<span class="bad">ПК не запустится! Не хватает: ${missing.map(k => LABELS[k]).join(', ')}.</span>`);
+  }
+  if (b.cpu.socket !== b.mobo.socket) {
+    state.testedOk = false;
+    return logMsg(`<span class="bad">Ошибка сокета! Процессор (${b.cpu.socket}) не подходит к плате (${b.mobo.socket}).</span>`);
+  }
+  if (b.ram.ramType !== b.mobo.ramType) {
+    state.testedOk = false;
+    return logMsg(`<span class="bad">Несовместимая память! ${b.ram.ramType} не встанет в плату под ${b.mobo.ramType}.</span>`);
+  }
+  const needW = neededWatts();
+  if (b.psu.watts < needW) {
+    state.testedOk = false;
+    return logMsg(`<span class="bad">БП ушёл в защиту! Потребление ~${needW} Вт, а блок всего на ${b.psu.watts} Вт.</span>`);
+  }
+  if (b.cooler.maxTdp < b.cpu.tdp) {
+    state.testedOk = false;
+    return logMsg(`<span class="bad">Перегрев CPU! Охлаждение (${b.cooler.kind}, до ${b.cooler.maxTdp}W) слишком слабое для ${b.cpu.name} (${b.cpu.tdp}W).</span>`);
+  }
+
+  const rawScore = (b.cpu.score * 0.32 + b.gpu.score * 0.48 + b.ram.score * 0.1 + b.ssd.score * 0.05 + b.pc_case.airflow * 0.05);
+  const fps1080 = Math.round(rawScore * 2.45);
+  const fps1440 = Math.round(rawScore * 1.78);
+  const temp = Math.max(42, Math.round(88 - (b.cooler.score * 0.2) - (b.pc_case.airflow * 0.1) + (b.cpu.tdp * 0.05) - b.paste.tempDrop));
+
+  state.testedOk = true;
+  state.lastFps1080 = fps1080;
+
+  if (state.ownPcMode) {
+    const totalCost = spent();
+    if (totalCost > state.wallet) {
+      return logMsg(`<span class="bad">Сборка дороже твоего баланса ($${totalCost} > $${state.wallet})! Убери или замени дорогие детали.</span>`);
+    }
+    logMsg(`<span class="ok"><b>✅ Твой ПК собран и прошёл тест!</b></span><br>• Стоимость сборки: <b>$${totalCost}</b> (остаток баланса при покупке: <b>$${state.wallet - totalCost}</b>)<br>• Температура: <b>${temp}°C</b> (термопаста: <b>${b.paste.name}</b>)<br>• 1080p: <b>~${fps1080} FPS</b> | 1440p: <b>~${fps1440} FPS</b>`);
+  } else {
+    logMsg(`<span class="ok"><b>✅ Тест пройден! ПК работает стабильно.</b></span><br>• Температура в нагрузке: <b>${temp}°C</b> (термопаста: <b>${b.paste.name}</b>)<br>• Производительность (1080p): <b>~${fps1080} FPS</b> | (1440p): <b>~${fps1440} FPS</b>`);
+  }
+}
+
+function deliverOrder() {
+  if (state.freeMode || state.ownPcMode) return logMsg('Сдача заказа доступна только в обычном режиме заказов.');
+  if (!state.testedOk) return logMsg('<span class="warn">Сначала нажми «Тест и запуск», чтобы проверить ПК перед сдачей!</span>');
+  const ord = currentOrder(), b = state.build;
+  if (state.lastFps1080 < ord.minFps) return logMsg(`<span class="bad">Клиент недоволен! Нужно минимум ${ord.minFps} FPS (сейчас ${state.lastFps1080} FPS).</span>`);
+  if (b.ram.gb < ord.minRam) return logMsg(`<span class="bad">Клиент просил минимум ${ord.minRam} ГБ ОЗУ!</span>`);
+  if (b.ssd.gb < ord.minSsd) return logMsg(`<span class="bad">Клиент просил SSD объёмом от ${ord.minSsd} ГБ!</span>`);
+  if (ord.gpuBrand && b.gpu.brand !== ord.gpuBrand) return logMsg(`<span class="bad">Клиент требовал видеокарту строго от ${ord.gpuBrand}!</span>`);
+
+  const savedBonus = Math.round(leftBudget() * 0.25);
+  const factoryIncome = state.factoryOwned ? FACTORY_ORDER_BONUS : 0;
+  const baseProfit = ord.reward + savedBonus + factoryIncome;
+  const nattBonus = hasNattAndarBonus() ? Math.round(baseProfit * 0.10) : 0;
+  const totalEarn = baseProfit + nattBonus;
+
+  state.wallet += totalEarn;
+  state.completed += 1;
+
+  const factoryLine = factoryIncome > 0 ? ` | Фабрика: <b>+$${factoryIncome}</b>` : '';
+  const nattLine = nattBonus > 0 ? ` | Бонус «Natt andar» (+10%): <b class="ok">+$${nattBonus}</b>` : '';
+
+  logMsg(`<span class="ok"><b>🎉 Заказ от клиента «${ord.client}» успешно сдан!</b></span><br>• Награда: <b>+$${ord.reward}</b> | Экономия: <b>+$${savedBonus}</b>${factoryLine}${nattLine} | Итого: <b>+$${totalEarn}</b>`);
+  state.orderIndex += 1;
+  loadOrder();
+}
+
+function loadOrder() {
+  state.testedOk = false; state.lastFps1080 = 0;
+  state.build = {
+    cpu: null, cooler: null, mobo: null, ram: null,
+    gpu: null, paste: null, ssd: null, psu: null, pc_case: null
+  };
+  state.budget = currentOrder().budget;
+  render();
+}
+
+function nextOrder(skipped = false) {
+  if (state.freeMode || state.ownPcMode) return;
+  state.orderIndex += 1;
+  loadOrder();
+  if (skipped) logMsg('Заказ пропущен. Взяли следующий из очереди!');
+}
+
+function toggleOwnPcMode() {
+  state.ownPcMode = !state.ownPcMode;
+  if (state.ownPcMode) state.freeMode = false;
+  loadOrder();
+  logMsg(state.ownPcMode
+    ? `Включён режим <b>«Собрать свой ПК»</b>. Собирай сборку под свой баланс (<b>$${state.wallet}</b>) — детали дороже остатка заблокируются!`
+    : 'Вышли из режима своего ПК.');
+}
+
+function toggleFreeMode() {
+  state.freeMode = !state.freeMode;
+  if (state.freeMode) state.ownPcMode = false;
+  loadOrder();
+  logMsg(state.freeMode ? 'Включён режим <b>Свободной сборки</b> — без ограничений бюджета.' : 'Возврат в <b>Режим заказов</b>.');
+}
+
+function resetBuild() {
+  state.testedOk = false;
+  state.build = {
+    cpu: null, cooler: null, mobo: null, ram: null,
+    gpu: null, paste: null, ssd: null, psu: null, pc_case: null
+  };
+  render();
+  logMsg('Верстак очищен.');
+}
+
+function render() {
+  document.getElementById('wallet').textContent = `$${state.wallet}`;
+  document.getElementById('completedCount').textContent = state.completed;
+
+  const rem = leftBudget();
+  const budEl = document.getElementById('budget');
+  if (state.freeMode) {
+    budEl.textContent = '∞';
+    budEl.className = 'ok';
+  } else if (state.ownPcMode) {
+    budEl.textContent = `$${rem} (из $${state.wallet})`;
+    budEl.className = rem < 50 ? 'warn' : 'ok';
+  } else {
+    budEl.textContent = `$${rem}`;
+    budEl.className = rem < 100 ? 'warn' : 'ok';
+  }
+
+  const needW = neededWatts(), psuW = state.build.psu ? state.build.psu.watts : 0;
+  const psuEl = document.getElementById('psuInfo');
+  psuEl.textContent = `${needW} / ${psuW} Вт`;
+  psuEl.className = (psuW && psuW < needW) ? 'bad' : 'ok';
+
+  const pasteEl = document.getElementById('pasteState');
+  pasteEl.textContent = state.build.paste ? state.build.paste.tier : 'Нет';
+  pasteEl.className = state.build.paste ? 'ok' : 'bad';
+
+  const ord = currentOrder();
+  const ownBtn = document.getElementById('ownPcBtn');
+  ownBtn.className = 'btn-own' + (state.ownPcMode ? ' active-mode' : '');
+  ownBtn.textContent = state.ownPcMode ? '📋 Выйти из «Свой ПК»' : '💻 Собрать свой ПК';
+
+  if (state.ownPcMode) {
+    document.getElementById('orderTitle').textContent = `💻 Собрать свой ПК — Личный баланс: $${state.wallet}`;
+    document.getElementById('orderDesc').textContent = 'Подбирай комплектующие под свои деньги. Детали, на которые не хватает остатка баланса, блокируются.';
+    document.getElementById('orderReqs').innerHTML =
+      `<span class="req-tag">💵 Баланс: <b>$${state.wallet}</b></span>` +
+      `<span class="req-tag">🛒 Выбрано на: <b>$${spent()}</b></span>` +
+      `<span class="req-tag">💳 Остаток: <b>$${rem}</b></span>`;
+    document.getElementById('skipBtn').disabled = true;
+    document.getElementById('modeBtn').disabled = true;
+    document.getElementById('deliverBtn').style.display = 'none';
+  } else if (state.freeMode) {
+    document.getElementById('orderTitle').textContent = '🎮 Режим свободной сборки (Без ограничений)';
+    document.getElementById('orderDesc').textContent = 'Тестируй любые связки процессоров и видеокарт вплоть до RTX 5090 и RX 9070 XT.';
+    document.getElementById('orderReqs').innerHTML = '';
+    document.getElementById('skipBtn').disabled = true;
+    document.getElementById('modeBtn').disabled = false;
+    document.getElementById('modeBtn').textContent = '📋 Вернуться к заказам';
+    document.getElementById('deliverBtn').style.display = 'none';
+  } else {
+    document.getElementById('orderTitle').textContent = `📋 Заказ #${state.orderIndex + 1}: ${ord.client} (Награда: $${ord.reward})`;
+    document.getElementById('orderDesc').textContent = ord.desc;
+    document.getElementById('orderReqs').innerHTML =
+      `<span class="req-tag">💰 Бюджет: <b>$${ord.budget}</b></span>` +
+      `<span class="req-tag">🎯 Минимум: <b>${ord.minFps} FPS</b></span>` +
+      `<span class="req-tag">🧠 ОЗУ: <b>от ${ord.minRam} ГБ</b></span>` +
+      `<span class="req-tag">💾 SSD: <b>от ${ord.minSsd} ГБ</b></span>` +
+      `<span class="req-tag">🎮 Видеокарта: <b>${ord.gpuBrand ? ord.gpuBrand : 'Любая'}</b></span>`;
+    document.getElementById('skipBtn').disabled = false;
+    document.getElementById('modeBtn').disabled = false;
+    document.getElementById('modeBtn').textContent = '🎮 Свободная сборка';
+    document.getElementById('deliverBtn').style.display = 'inline-block';
+  }
+
+  const tabsEl = document.getElementById('tabs');
+  tabsEl.innerHTML = '';
+  Object.keys(CATALOG).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tab' + (state.activeCat === cat ? ' active' : '');
+    btn.textContent = LABELS[cat];
+    btn.onclick = () => {
+      if (cat === 'mobile') {
+        state.activeCat = 'mobile';
+        render();
+        return logMsg('<span class="bad"><b>Ошибка:</b> раздел «Мобильные телефоны» недоступен — coming soon!</span>');
+      }
+      state.activeCat = cat;
+      render();
+    };
+    tabsEl.appendChild(btn);
+  });
+
+  const shopEl = document.getElementById('shop');
+  shopEl.innerHTML = '';
+
+  if (state.activeCat === 'mobile') {
+    shopEl.innerHTML =
+      '<div class="coming-soon-box" style="grid-column:1/-1;padding:24px;">' +
+      '<div style="color:#f87171;margin-bottom:6px;">Ошибка: раздел «Мобильные телефоны» пока закрыт</div>' +
+      '<div>coming soon</div>' +
+      '</div>';
+  } else {
+    const list = CATALOG[state.activeCat] || [];
+    list.forEach(part => {
+      const selected = state.build[state.activeCat] && state.build[state.activeCat].id === part.id;
+      const prev = state.build[state.activeCat];
+      const refund = prev ? prev.price : 0;
+      const cantAfford = !selected && ((part.price - refund) > rem);
+
+      const card = document.createElement('div');
+      card.className = 'card' + (selected ? ' active' : '') + (cantAfford ? ' disabled' : '');
+      card.innerHTML =
+        `<div class="name">${part.name}</div>` +
+        `<div class="meta">${partMeta(state.activeCat, part)}</div>` +
+        `<div class="price">${cantAfford ? `🔒 $${part.price} (не хватает средств)` : `$${part.price}`}</div>`;
+      if (!cantAfford) {
+        card.onclick = () => selectPart(state.activeCat, part);
+      } else {
+        card.onclick = () => {
+          const msg = state.ownPcMode
+            ? `<span class="bad">Кнопка заблокирована: не хватает твоего баланса ($${rem} доступно).</span>`
+            : `<span class="bad">Не хватает бюджета ($${rem} доступно).</span>`;
+          logMsg(msg);
+        };
+      }
+      shopEl.appendChild(card);
+    });
+  }
+
+  const slotsEl = document.getElementById('slots');
+  slotsEl.innerHTML = '';
+  BUILD_SLOTS.forEach(cat => {
+    const item = state.build[cat];
+    const row = document.createElement('div');
+    row.className = 'slot';
+    row.innerHTML = `<span class="label">${LABELS[cat]}</span><b>${item ? `${item.name} ($${item.price})` : '— Не установлено'}</b>`;
+    slotsEl.appendChild(row);
+  });
+}
+
+loadOrder();
+</script>
+</body>
+</html>
